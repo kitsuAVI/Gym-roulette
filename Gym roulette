@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GYM ROULETTE 🔥 ¿Hoy qué te toca?</title>
+<meta name="description" content="El reto diario de gym que te hace volver todos los días. ¿Podés superar a Coleman?">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#0a0a0a;color:#fff;min-height:100vh;padding:16px}
+.container{max-width:480px;margin:0 auto}
+.logo{text-align:center;font-size:32px;font-weight:900;letter-spacing:-1px;margin:14px 0 4px}
+.logo span{color:#d4ff00}
+.sub{text-align:center;color:#aaa;font-size:14px;margin-bottom:18px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;padding:20px;margin-bottom:14px}
+.streak{display:flex;justify-content:space-between;align-items:center;background:#d4ff00;color:#000;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.streak b{font-size:28px;line-height:1}
+.streak small{font-weight:700}
+.btn{width:100%;background:#d4ff00;color:#000;border:none;padding:16px;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer;margin-top:12px}
+.btn:active{transform:scale(.98)}
+.btn2{background:#fff}
+.challenge{font-size:26px;font-weight:900;line-height:1.15;text-align:center;margin:16px 0}
+.tag{display:inline-block;background:#333;padding:6px 12px;border-radius:999px;font-size:12px;margin:4px}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px;margin:8px 0}
+.result{background:#111;border:1px dashed #d4ff00;border-radius:14px;padding:14px;margin-top:12px;font-size:15px;line-height:1.5}
+.ad{background:#111;border:1px dashed #444;border-radius:12px;padding:12px;text-align:center;color:#777;font-size:12px;margin:14px 0}
+h3{margin-bottom:8px}
+.share{background:#25D366;color:#000}
+.footer{text-align:center;color:#555;font-size:12px;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">GYM <span>ROULETTE</span> 🔥</div>
+<p class="sub">Tu reto diario. Sin excusas. ¿Volvés mañana?</p>
+
+<div class="streak">
+<div><b id="racha">0</b><br><small>DÍAS DE RACHA 🔥</small></div>
+<div style="text-align:right"><b id="puntos">0</b><br><small>PUNTOS</small></div>
+</div>
+
+<div class="ad">ESPACIO PUBLICITARIO - Acá va tu AdSense / Ezoic<br>728x90 - No lo borres, es donde cobrás</div>
+
+<div class="card">
+<h3>🎰 1. TU RETO DE HOY</h3>
+<p style="color:#aaa;font-size:14px">Girá la ruleta y cumplilo. Sin cambiar.</p>
+<div class="challenge" id="reto">Tocá GIRAR 👇</div>
+<div id="tags"></div>
+<button class="btn" onclick="girar()">🎰 GIRAR RULETA</button>
+<button class="btn btn2" id="btnCompletar" onclick="completar()" style="display:none">✅ LO COMPLETÉ +100 PTS</button>
+<p id="msg" style="text-align:center;margin-top:10px;color:#d4ff00;font-weight:700"></p>
+</div>
+
+<div class="card">
+<h3>🏋️ 2. ¿CUÁNTO LEVANTÁS EN REALIDAD?</h3>
+<p style="color:#aaa;font-size:14px">Calculá tu 1RM y comparate con los monstruos.</p>
+<select id="ejercicio">
+<option value="Sentadilla">Sentadilla</option>
+<option value="Press Banca">Press Banca</option>
+<option value="Peso Muerto">Peso Muerto</option>
+</select>
+<input id="peso" type="number" placeholder="Peso que levantaste (kg) ej: 80">
+<input id="reps" type="number" placeholder="Reps que hiciste ej: 5">
+<button class="btn" onclick="calcular()">CALCULAR MI 1RM</button>
+<div id="resultado" class="result" style="display:none"></div>
+</div>
+
+<div class="card">
+<h3>🆚 3. ¿VOS VS. COLEMAN?</h3>
+<p style="color:#aaa;font-size:14px">Coleman: 362kg en sentadilla. CR7: corre 33 km/h.</p>
+<input id="tuPeso" type="number" placeholder="Tu peso corporal (kg) ej: 75">
+<input id="tuSquat" type="number" placeholder="Tu mejor sentadilla (kg) ej: 100">
+<button class="btn" onclick="comparar()">COMPARARME</button>
+<div id="comparacion" class="result" style="display:none"></div>
+</div>
+
+<div class="ad">ESPACIO PUBLICITARIO 2 - Acá va otro banner<br>300x250</div>
+
+<div class="card">
+<h3>📤 4. COMPARTIR = MÁS PUNTOS</h3>
+<p style="color:#aaa;font-size:14px">Compartilo y retá a un amigo. El que pierde paga el batido.</p>
+<button class="btn share" onclick="compartir()">📲 COMPARTIR EN WHATSAPP</button>
+</div>
+
+<p class="footer">Hecho para retener, no para aburrir.<br>Gym Roulette © 2026 - Entrená, volvé mañana, repetí.</p>
+</div>
+
+<script>
+let racha = parseInt(localStorage.getItem('racha')||'0');
+let puntos = parseInt(localStorage.getItem('puntos')||'0');
+let ultimoDia = localStorage.getItem('ultimoDia')||'';
+let hoy = new Date().toDateString();
+document.getElementById('racha').innerText = racha;
+document.getElementById('puntos').innerText = puntos;
+
+const retos = [
+  {t:"100 SENTADILLAS en el menor tiempo posible", tag:"PIERNAS 🔥"},
+  {t:"50 FLEXIONES sin parar", tag:"PECHO"},
+  {t:"1 MINUTO DE PLANCHA x 3 rondas", tag:"CORE"},
+  {t:"200 SALTOS con soga", tag:"CARDIO"},
+  {t:"20 BURPEES x 4 series", tag:"FULL BODY"},
+  {t:"SENTADILLA BÚLGARA: 15 x pierna", tag:"PIERNAS"},
+  {t:"DOMINADAS: Hacé tu máximo x 3", tag:"ESPALDA"},
+  {t:"RETO COLEMAN: 10 sentadillas con tu 60% - lento", tag:"LEYENDA"},
+  {t:"RETO CR7: 30 min de cardio + abdominales", tag:"ATLETA"},
+  {t:"DÍA DE DESCANSO ACTIVO: 10k pasos", tag:"RECOVERY"},
+  {t:"PESO MUERTO: 5x5 pesado", tag:"FUERZA"},
+  {t:"PRESS BANCA: 4x8 al fallo", tag:"PECHO"},
+];
+
+function girar(){
+  let r = retos[Math.floor(Math.random()*retos.length)];
+  document.getElementById('reto').innerText = r.t;
+  document.getElementById('tags').innerHTML = `<span class="tag">${r.tag}</span> <span class="tag">${hoy}</span>`;
+  document.getElementById('btnCompletar').style.display='block';
+  document.getElementById('msg').innerText='';
+}
+function completar(){
+  if(ultimoDia === hoy){ document.getElementById('msg').innerText='Ya sumaste hoy. Volvé mañana 🔥'; return; }
+  racha++; puntos+=100;
+  localStorage.setItem('racha', racha);
+  localStorage.setItem('puntos', puntos);
+  localStorage.setItem('ultimoDia', hoy);
+  document.getElementById('racha').innerText = racha;
+  document.getElementById('puntos').innerText = puntos;
+  document.getElementById('msg').innerText='¡BIEN! +100 PTS. Racha: '+racha+' días 🔥';
+}
+function calcular(){
+  let p = parseFloat(document.getElementById('peso').value);
+  let r = parseFloat(document.getElementById('reps').value);
+  let ej = document.getElementById('ejercicio').value;
+  if(!p || !r){ alert('Poné peso y reps'); return; }
+  let rm = Math.round(p * (1 + r/30));
+  let nivel = rm < 80 ? 'Principiante - tranqui, todos empezamos así' : rm < 140 ? 'Intermedio - ya estás fuerte' : rm < 200 ? 'Avanzado - top 5% del gym' : 'ÉLITE - nivel Coleman junior';
+  document.getElementById('resultado').style.display='block';
+  document.getElementById('resultado').innerHTML = `<b>Tu 1RM en ${ej}: ${rm} kg</b><br>Nivel: ${nivel}<br><br>Para llegar a 200kg te faltan ${Math.max(0,200-rm)}kg. Con 1 año serio llegás.`;
+}
+function comparar(){
+  let cuerpo = parseFloat(document.getElementById('tuPeso').value);
+  let squat = parseFloat(document.getElementById('tuSquat').value);
+  if(!cuerpo || !squat){ alert('Poné tu peso y tu sentadilla'); return; }
+  let ratio = (squat/cuerpo).toFixed(2);
+  let pctColeman = Math.round((squat/362)*100);
+  document.getElementById('comparacion').style.display='block';
+  document.getElementById('comparacion').innerHTML = `Levantás <b>${ratio}x tu peso corporal</b>.<br>Coleman levantaba 2.7x su peso.<br><br>Estás al <b>${pctColeman}%</b> de Coleman. Te faltan ${362-squat}kg para empatarlo. 😅<br><br>Si CR7 hiciera tu sentadilla, la haría como calentamiento.`;
+}
+function compartir(){
+  let txt = `🔥 Me salió este reto en GYM ROULETTE: ${document.getElementById('reto').innerText} ¿Te animás? Mi racha es de ${racha} días. Jugá acá: ` + window.location.href;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank');
+}
+</script>
+</body>
+</html>
